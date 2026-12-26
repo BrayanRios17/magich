@@ -23,7 +23,9 @@ body>div{position:fixed;text-shadow:0 1px 4px #000}body::after{content:'';positi
 .s u{position:absolute;bottom:0;left:0;width:100%;background:#000a}
 .s.on{border:2px solid var(--c);box-shadow:0 0 22px var(--c);transform:translateY(-8px) scale(1.08)}
 #cam{right:12px;top:12px;width:200px;text-align:center}
-#cam video{width:100%;transform:scaleX(-1);border:1px solid #c9a24b}
+#cam video{width:100%;box-sizing:border-box;display:block;transform:scaleX(-1);border:2px solid #c9a24b}
+#skel{position:absolute;left:0;top:0;width:100%;height:150px;pointer-events:none}
+#hands{font-size:14px;font-weight:bold;padding:2px;border-radius:6px;background:#000a}
 #zona{position:absolute;left:0;right:0;top:60px;border-top:2px dashed #ffd23f;color:#ffd23f;font-size:11px;text-align:left;padding-left:3px;pointer-events:none}
 #flash{inset:0;pointer-events:none;box-shadow:inset 0 0 140px #e0201a;opacity:0}
 #menu{inset:0;background:radial-gradient(ellipse at 50% 35%,#1b2450cc,#070b1fe8 70%);backdrop-filter:blur(3px);display:grid;place-items:center;text-align:center}
@@ -42,7 +44,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;background:rad
 <div id="grim">📖 Grimorio <span id="grimtxt">listo (B)</span><div class="bar"><i id="grimbar"></i></div></div>
 <div id="me">Tu vida <span id="hpn"></span><div class="bar"><i id="hp"></i></div></div>
 <div id="spells"></div>
-<div id="cam" hidden><video id="v" autoplay muted playsinline></video><div id="zona">↑ poderosos</div><div id="g">Cargando cámara…</div><small>Dos manos, mismo gesto · a un lado te mueves</small></div>
+<div id="cam" hidden><video id="v" autoplay muted playsinline></video><canvas id="skel" width="200" height="150"></canvas><div id="zona">↑ poderosos</div><div id="hands">Sin manos</div><div id="g">Cargando cámara…</div><small>Dos manos, mismo gesto · a un lado te mueves</small></div>
 <div id="menu"><div>
 <h1 id="h">Duelo en el patio</h1>
 <p id="p">Derrota al mago rival bajo las velas. Cuando su varita brille, muévete o levanta el escudo.</p>
@@ -257,6 +259,26 @@ function gestoDe(L,cat){
   const MAP={Victory:'victory',Open_Palm:'palm',Closed_Fist:'fist',Thumb_Up:'thumbUp',Thumb_Down:'thumbDown',Pointing_Up:'indice',ILoveYou:'ily'};
   return MAP[cat]||null;
 }
+
+// Esqueleto de manos sobre la camarita, para ver si el detector las reconoce
+const sk=$('skel'),skx=sk.getContext('2d');
+const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function drawHands(hands,ok){
+  skx.clearRect(0,0,200,150);
+  const col=!hands.length?'#e0342c':hands.length===1?'#ffd23f':ok?'#3dff6e':'#ff9a1f';
+  v.style.borderColor=col;
+  hands.forEach((h,hi)=>{
+    const X=i=>(1-h.L[i].x)*200,Y=i=>h.L[i].y*150; // espejo, igual que el video
+    skx.strokeStyle=hi?'#4db8ff':'#ff4fd8';skx.lineWidth=2;skx.beginPath();
+    for(const[a,b]of BONES){skx.moveTo(X(a),Y(a));skx.lineTo(X(b),Y(b))}
+    skx.stroke();skx.fillStyle='#fff';
+    for(let i=0;i<21;i++){skx.beginPath();skx.arc(X(i),Y(i),i%4===0?3:2,0,7);skx.fill()}
+    if(h.base){skx.font='bold 15px sans-serif';skx.fillStyle=col;skx.fillText(EMOJI[h.base],X(9)-8,Math.max(14,Y(9)-12))}
+  });
+  const e=h=>h.base?EMOJI[h.base]:'?';
+  $('hands').textContent=!hands.length?'🚫 Sin manos':hands.length===1?('🖐️ 1 mano: '+e(hands[0])+' · falta la otra'):ok?('🙌 2 manos: '+e(hands[0])+' + '+e(hands[1])+' ✓'):('🙌 2 manos: '+e(hands[0])+' + '+e(hands[1])+' · no coinciden');
+  $('hands').style.color=col;
+}
 let grimLock=null,lastZone=0;
 function detect(t){
   if(!rec||v.readyState<2||t-lastDet<70||v.currentTime===seen)return;
@@ -282,6 +304,7 @@ function detect(t){
       else txt='Veo '+(h1.base?EMOJI[h1.base]:'?')+' + '+(h2.base?EMOJI[h2.base]:'?')+' · haz el mismo gesto con las dos';
     }
   }
+  drawHands(hands,!!base);
   $('g').textContent=pendingGrim&&n!==98?'¡Lanza '+pendingGrim[0]+' con un gesto de dos manos!':txt;
   if(n!==cand){cand=n;since=t}
   else if(t-since>180){
