@@ -39,12 +39,12 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;background:rad
 </head>
 <body>
 <div id="top">Mago rival<div class="bar"><i id="ehp"></i></div><span id="estado"></span></div>
-<div id="help">WASD: moverte · Mouse: mirar · Clic: lanzar<br>Clic derecho: escudo · 1-0, Q/E/R/F: elegir<br>Esc: pausa · G: gráficos · M: sonido<br><b>Dos manos, el mismo gesto en las dos:</b><br>al centro = hechizo normal · <b>arriba de la línea</b> = poderoso ↑<br>✌️✌️ Desarmar / Teletransporte↑ · ✋✋ Escudo / Viento↑<br>✊✊ Fuego / Tierra↑ · 👍👍 Levitar / Volar↑<br>L+L Luz / Tarot↑ · 👎👎 Hielo / Gravedad↑<br>🤟🤟 Rayo / Cadena↑ · 3+3 Curar / Clones↑<br>👌👌 Meteoros / Portal↑ · meñique+meñique Tiempo / Veneno↑<br>🤘🤘 Fénix / Cadenas↑ · 🤙🤙 Agua / Tormenta↑<br>☝️☝️ Sombras · ☝️☝️ arriba 📖 Grimorio (o tecla B)</div>
+<div id="help">WASD: moverte · Mouse: mirar · Clic: lanzar<br>Clic derecho: escudo · 1-0, Q/E/R/F: elegir<br>Esc: pausa · G: gráficos · M: sonido<br><b>Una mano (originales):</b> ✌️ Desarmar · ✋ Escudo · ✊ Fuego<br>👍 Levitar · L Luz · 👎 Hielo · 🤟 Rayo · 3 Curar<br>👌 Meteoros · meñique Tiempo · 🤘 Fénix · ☝️ Sombras · 🤙 Agua<br><b>Dos manos, mismo gesto en las dos (nuevos):</b><br>✋✋ Viento · ✊✊ Tierra · 👎👎 Gravedad · ✌️✌️ Teletransporte<br>👍👍 Volar · ☝️☝️ Tarot · 🤟🤟 Cadena · 🤙🤙 Tormenta<br>👌👌 Portal · 3+3 Clones · 🤘🤘 Cadenas · L+L Veneno<br>☝️☝️ arriba de la línea 📖 Grimorio (o tecla B)</div>
 <div id="aim">+</div><div id="msg"></div><div id="flash"></div>
 <div id="grim">📖 Grimorio <span id="grimtxt">listo (B)</span><div class="bar"><i id="grimbar"></i></div></div>
 <div id="me">Tu vida <span id="hpn"></span><div class="bar"><i id="hp"></i></div></div>
 <div id="spells"></div>
-<div id="cam" hidden><video id="v" autoplay muted playsinline></video><canvas id="skel" width="200" height="150"></canvas><div id="zona">↑ poderosos</div><div id="hands">Sin manos</div><div id="g">Cargando cámara…</div><small>Dos manos, mismo gesto · a un lado te mueves</small></div>
+<div id="cam" hidden><video id="v" autoplay muted playsinline></video><canvas id="skel" width="200" height="150"></canvas><div id="zona">☝️☝️ arriba = 📖 Grimorio</div><div id="hands">Sin manos</div><div id="g">Cargando cámara…</div><small>1 mano: originales · 2 manos iguales: nuevos</small></div>
 <div id="menu"><div>
 <h1 id="h">Duelo en el patio</h1>
 <p id="p">Derrota al mago rival bajo las velas. Cuando su varita brille, muévete o levanta el escudo.</p>
@@ -107,7 +107,7 @@ const ftip=add(ball(.1),glow('#ff4040'),.55,1.43,.65,foe);
 const fsh=add(new THREE.IcosahedronGeometry(1.4,1),shieldM,0,1.3,0,foe);shield.visible=fsh.visible=false;
 
 // Hechizos
-const S=[['Desarmar','✌️✌️','#ff3d55',5],['Escudo','✋✋','#4db8ff',4],['Fuego','✊✊','#ff8a1f',.9],['Levitar','👍👍','#b476ff',6],['Luz','L L','#fff3a0',8],['Hielo','👎👎','#9ff0ff',7],['Rayo','🤟🤟','#c9b8ff',10],['Curar','3+3','#57e389',12],['Meteoros','👌👌','#ff5a1f',15],['Tiempo','meñ.+meñ.','#6fd0ff',16],['Fénix','🤘🤘','#ffb52e',20],['Viento','✋✋↑','#b8ffd8',6],['Tierra','✊✊↑','#c98a4b',9],['Agua','🤙🤙','#3fa9ff',5],['Sombras','☝️☝️','#8a4dff',11],['Gravedad','👎👎↑','#5a4dff',12],['Teletransporte','✌️✌️↑','#6ff2ff',8],['Veneno','☠️↑','#7dff3a',10],['Cadena','🤟🤟↑','#ffe95a',13],['Tormenta','🤙🤙↑','#9fd8ff',16],['Tarot','L L↑','#ffd23f',11],['Cadenas','🤘🤘↑','#3a2a5a',14],['Clones','3+3↑','#b8c8ff',18],['Portal','👌👌↑','#ff4fd8',12],['Volar','👍👍↑','#c8f4ff',15]];
+const S=[['Desarmar','✌️','#ff3d55',5],['Escudo','✋','#4db8ff',4],['Fuego','✊','#ff8a1f',.9],['Levitar','👍','#b476ff',6],['Luz','L','#fff3a0',8],['Hielo','👎','#9ff0ff',7],['Rayo','🤟','#c9b8ff',10],['Curar','3','#57e389',12],['Meteoros','👌','#ff5a1f',15],['Tiempo','meñ.','#6fd0ff',16],['Fénix','🤘','#ffb52e',20],['Viento','✋✋','#b8ffd8',6],['Tierra','✊✊','#c98a4b',9],['Agua','🤙','#3fa9ff',5],['Sombras','☝️','#8a4dff',11],['Gravedad','👎👎','#5a4dff',12],['Teletransporte','✌️✌️','#6ff2ff',8],['Veneno','L L','#7dff3a',10],['Cadena','🤟🤟','#ffe95a',13],['Tormenta','🤙🤙','#9fd8ff',16],['Tarot','☝️☝️','#ffd23f',11],['Cadenas','🤘🤘','#3a2a5a',14],['Clones','3+3','#b8c8ff',18],['Portal','👌👌','#ff4fd8',12],['Volar','👍👍','#c8f4ff',15]];
 const slots=S.map(([n,e,c],i)=>{const d=document.createElement('div');d.className='s';d.style.setProperty('--c',c);d.innerHTML=`<b>${e}</b>${i+1} ${n}<u></u>`;$('spells').append(d);return d});
 let sel=2,running=false,over=false,yaw=0,pitch=0,hp,ehp,cd,T,shots=[],bits=[],msgT=0;
 const say=t=>{$('msg').textContent=t;msgT=1.6};
@@ -226,14 +226,16 @@ async function startCam(){
     const M=await import(url+'/vision_bundle.mjs');
     rec=await M.GestureRecognizer.createFromOptions(await M.FilesetResolver.forVisionTasks(url+'/wasm'),{
       baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.3,minHandPresenceConfidence:.3,minTrackingConfidence:.3});
-    $('g').textContent='Muestra tus dos manos';
+    $('g').textContent='Muestra una mano, o dos iguales para los nuevos';
   }catch(e){console.error(e);const sin=!v.srcObject;v.srcObject?.getTracks().forEach(t=>t.stop());v.srcObject=null;$('cam').hidden=true;
   $('p').textContent=(sin?(self!==top?'Esta vista previa no deja usar la cámara. Descarga el archivo y ábrelo en Chrome o Edge.':'No se pudo abrir la cámara. Revisa el permiso y que otra app no la esté usando.'):'La cámara abrió, pero no cargó el detector de manos. Revisa tu internet y recarga.')+' ('+(e.name||'Error')+') También puedes jugar con mouse.'}
   loading=false;
 }
-// Dos manos, el MISMO gesto simple en las dos: al centro = normal, arriba de la línea = poderoso.
-// Nada de combinaciones distintas por mano, que el detector no reconocía bien.
-const PAIRS={victory:[0,16],palm:[1,11],fist:[2,12],thumbUp:[3,24],ele:[4,20],thumbDown:[5,15],ily:[6,18],tres:[7,22],ok:[8,23],menique:[9,17],cuernos:[10,21],shaka:[13,19],indice:[14,99]};
+// Originales con UNA mano; los nuevos con DOS manos, el mismo gesto simple en las dos.
+// Sin combinaciones distintas por mano, que el detector no reconocía bien.
+// Ojo: menique (Tiempo) solo existe a una mano; a dos manos no tiene hechizo nuevo.
+const ONE={victory:0,palm:1,fist:2,thumbUp:3,ele:4,thumbDown:5,ily:6,tres:7,ok:8,menique:9,cuernos:10,shaka:13,indice:14};
+const TWO={palm:11,fist:12,thumbDown:15,victory:16,ele:17,ily:18,shaka:19,indice:20,cuernos:21,tres:22,ok:23,thumbUp:24};
 const EMOJI={victory:'✌️',palm:'✋',fist:'✊',thumbUp:'👍',ele:'L',thumbDown:'👎',ily:'🤟',tres:'3',ok:'👌',menique:'meñique',cuernos:'🤘',shaka:'🤙',indice:'☝️'};
 function gestoDe(L,cat){
   const d=i=>Math.hypot(L[i].x-L[0].x,L[i].y-L[0].y),q=(i,j)=>Math.hypot(L[i].x-L[j].x,L[i].y-L[j].y);
@@ -265,7 +267,7 @@ const sk=$('skel'),skx=sk.getContext('2d');
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function drawHands(hands,ok){
   skx.clearRect(0,0,200,150);
-  const col=!hands.length?'#e0342c':hands.length===1?'#ffd23f':ok?'#3dff6e':'#ff9a1f';
+  const col=!hands.length?'#e0342c':ok?'#3dff6e':hands.length===1?'#ffd23f':'#ff9a1f';
   v.style.borderColor=col;
   hands.forEach((h,hi)=>{
     const X=i=>(1-h.L[i].x)*200,Y=i=>h.L[i].y*150; // espejo, igual que el video
@@ -276,42 +278,51 @@ function drawHands(hands,ok){
     if(h.base){skx.font='bold 15px sans-serif';skx.fillStyle=col;skx.fillText(EMOJI[h.base],X(9)-8,Math.max(14,Y(9)-12))}
   });
   const e=h=>h.base?EMOJI[h.base]:'?';
-  $('hands').textContent=!hands.length?'🚫 Sin manos':hands.length===1?('🖐️ 1 mano: '+e(hands[0])+' · falta la otra'):ok?('🙌 2 manos: '+e(hands[0])+' + '+e(hands[1])+' ✓'):('🙌 2 manos: '+e(hands[0])+' + '+e(hands[1])+' · no coinciden');
+  $('hands').textContent=!hands.length?'🚫 Sin manos':hands.length===1?(ok?'🖐️ 1 mano: '+e(hands[0])+' ✓':'🖐️ 1 mano: ? · no reconozco el gesto'):ok?('🙌 2 manos: '+e(hands[0])+' + '+e(hands[1])+' ✓'):('🙌 2 manos: '+e(hands[0])+' + '+e(hands[1])+' · no coinciden');
   $('hands').style.color=col;
 }
-let grimLock=null,lastZone=0;
+let grimLock=null,lastUp=0;
 function detect(t){
   if(!rec||v.readyState<2||t-lastDet<70||v.currentTime===seen)return;
   lastDet=t;seen=v.currentTime;
   const res=rec.recognizeForVideo(v,t),hands=(res.landmarks||[]).map((L,i)=>({L,base:gestoDe(L,res.gestures[i]?.[0]?.score>.3?res.gestures[i][0].categoryName:'')}));
   hx=hands.length?1-hands.reduce((t,h)=>t+h.L[9].x,0)/hands.length:.5;
-  let n=-1,base=null,zone=lastZone,txt='';
+  let n=-1,txt='',sig=null,ok=false;
   const nombre=i=>i===99?'📖 Grimorio':S[i][1]+' '+S[i][0];
-  if(hands.length<2){
-    txt=hands.length?('Veo '+(hands[0].base?EMOJI[hands[0].base]:'una mano')+' · muestra la otra mano igual'):'Muestra tus dos manos';
+  const bases=hands.map(h=>h.base).filter(Boolean);
+  // ☝️☝️ arriba de la línea = grimorio; ☝️☝️ al centro = Tarot (con histéresis)
+  let up=lastUp;
+  if(hands.length===2){const my=(hands[0].L[9].y+hands[1].L[9].y)/2;up=my<.38?1:my>.46?0:lastUp;lastUp=up}
+  const abreGrim=hands.length===2&&bases.length===2&&bases[0]==='indice'&&bases[1]==='indice'&&up===1;
+  if(!hands.length){
+    txt='Muestra una mano, o dos iguales para los nuevos';
+  }else if(hands.length===1){
+    const b=hands[0].base;
+    if(b){sig='1'+b;ok=true;n=ONE[b];txt=EMOJI[b]+' = '+nombre(n)}
+    else txt='Veo una mano · no reconozco el gesto';
   }else{
-    const [h1,h2]=hands,my=(h1.L[9].y+h2.L[9].y)/2;
-    zone=my<.38?1:my>.46?0:lastZone;lastZone=zone; // arriba de la línea / al centro, con histéresis
-    if(h1.base&&h1.base===h2.base)base=h1.base;
-    else if(h1.base&&!h2.base)base=h1.base;      // una mano clara y la otra dudosa: se perdona
-    else if(h2.base&&!h1.base)base=h2.base;
-    const key=base?base+zone:null;
-    if(base&&grimLock&&key===grimLock){n=-3;txt='Suelta el gesto y haz otro'}
-    else{
-      grimLock=null;
-      if(base&&pendingGrim&&!(base==='indice'&&zone===1)){n=98;txt='¡Lanza '+pendingGrim[0]+'!'}
-      else if(base){n=PAIRS[base][zone];txt=EMOJI[base]+' + '+EMOJI[base]+(zone?' ↑':'')+' = '+nombre(n)}
-      else txt='Veo '+(h1.base?EMOJI[h1.base]:'?')+' + '+(h2.base?EMOJI[h2.base]:'?')+' · haz el mismo gesto con las dos';
-    }
+    const [b1,b2]=[hands[0].base,hands[1].base];
+    if(b1&&b1===b2){
+      sig='2'+b1+(b1==='indice'?up:'');ok=b1 in TWO||abreGrim;
+      if(abreGrim){n=99;txt='☝️ + ☝️ arriba = 📖 Grimorio'}
+      else if(b1 in TWO){n=TWO[b1];txt=EMOJI[b1]+' + '+EMOJI[b1]+' = '+nombre(n)}
+      else{ok=false;txt=EMOJI[b1]+' + '+EMOJI[b1]+' no tiene hechizo nuevo · baja una mano para Tiempo'}
+    }else if(b1||b2){
+      txt='Veo '+(b1?EMOJI[b1]:'?')+' + '+(b2?EMOJI[b2]:'?')+' · mismo gesto en las dos, o baja una mano';
+    }else txt='Veo dos manos · no reconozco los gestos';
   }
-  drawHands(hands,!!base);
-  $('g').textContent=pendingGrim&&n!==98?'¡Lanza '+pendingGrim[0]+' con un gesto de dos manos!':txt;
+  // El grimorio se lanza con cualquier gesto reconocido (una o dos manos)
+  if(pendingGrim&&sig&&!abreGrim){n=98;ok=true;txt='¡Lanza '+pendingGrim[0]+'!'}
+  if(sig&&grimLock&&sig===grimLock){n=-3;txt='Suelta el gesto y haz otro'}
+  else if(sig)grimLock=null;
+  drawHands(hands,ok);
+  $('g').textContent=pendingGrim&&n!==98?'¡Lanza '+pendingGrim[0]+' con cualquier gesto!':txt;
   if(n!==cand){cand=n;since=t}
   else if(t-since>180){
     if(n<0)done=-1;
     else if(n!==done){
-      if(n===99){openGrim();grimLock=base+zone;done=n}
-      else if(n===98){launchGrim();grimLock=base+zone;done=n}
+      if(n===99){openGrim();grimLock=sig;done=n}
+      else if(n===98){launchGrim();grimLock=sig;done=n}
       else{sel=n;if(cast(n))done=n}
     }
   }
