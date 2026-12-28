@@ -1019,17 +1019,19 @@ for(const sx of[-1,1]){
 }
 for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2;add(new THREE.ConeGeometry(.055,.3,6),glow('#ffd23f'),Math.cos(a)*.24,2.32,Math.sin(a)*.24,bossGroup)}
 const bossWings=bossGroup.children.filter(o=>o.userData.sx);
+let bossSceneT=0; // cambio a la cueva repartido durante la intro, no todo en un frame
 function startBoss(){
-  phase=2;emax=400;ehp=400;bossScale=1.65;bossStage=0;bossIntro=3.2;bossGroup.visible=true;
+  if(phase===2)return;
+  phase=2;emax=400;ehp=400;bossScale=1.65;bossStage=0;bossIntro=3.2;bossGroup.visible=true;bossGroup.position.y=0;
   hp=Math.min(100,hp+40); // respiro justo antes del boss
   shots=shots.filter(s=>{if(s.mine)return true;scene.remove(s.m);return false});
   foe.position.set(0,0,-11);foe.userData.to.set(0,0,-11);vel.set(0,0,0);app=0;
   T.atk=3.6;T.egrim=7;T.grimWarn=0;T.fsh=0;T.dis=0;T.lev=0;T.ice=0;T.root=0;T.blind=0;T.grav=0;T.quake=.8;candleKick=1;
-  duel=null;cloneT=0;clearSpecter();clearRescue();if(sceneMode<0)applyScene(3,true);tarotState=null;tarot.visible=false;T.tarotSun=0;T.sun=0;sun.visible=false;$('tarotmsg').style.opacity=0;ph=-1;meteors.forEach(o=>o.m&&scene.remove(o.m));meteors.length=0;
+  duel=null;cloneT=0;clearSpecter();clearRescue();bossSceneT=sceneMode<0?.45:0;tarotState=null;tarot.visible=false;T.tarotSun=0;T.sun=0;sun.visible=false;$('tarotmsg').style.opacity=0;ph=-1;meteors.forEach(o=>o.m&&scene.remove(o.m));meteors.length=0;
   $('ename').textContent='👹 BOSS · EL MAGO OSCURO';$('top').style.width='min(560px,72vw)';
   $('ehp').style.background='linear-gradient(90deg,#3a0a5a,#b476ff,#ff2040)';
   say('👹 ¡EL MAGO OSCURO!');tone(90,40,1.4,'sawtooth',.35);noise(1.2,180,.5);chord([110,165,220,233],.5);
-  burst(pecho(),'#b476ff',44,6,2);wave(foe.position.clone().setY(.4),'#b476ff');
+  burst(pecho(),'#b476ff',18,6,2);wave(foe.position.clone().setY(.4),'#b476ff');
 }
 function bossStageCheck(){
   const st=ehp<=135?2:ehp<=265?1:0;
@@ -1041,14 +1043,15 @@ function bossStageCheck(){
   say(st===2?'👹 ¡EL BOSS ESTÁ FURIOSO!':'👹 ¡El BOSS entra en fase 2!');
   tone(st===2?70:120,40,1,'sawtooth',.32);noise(.9,220,.45);
 }
-function bossAnim(dt,t){
+function bossAnim(dt,t,rawDt=dt){
   if(phase!==2)return;
   bossAura.rotation.z+=dt*2.4;bossRing.rotation.z-=dt*1.6;
   bossAura.scale.setScalar(1+Math.sin(t*5)*.09);bossCore.rotation.y+=dt*5;bossCore.scale.setScalar(1+Math.sin(t*7)*.22);
   bossWings.forEach(w=>{w.rotation.z=w.userData.sx*(.5+Math.sin(t*4.2)*.28)});
   circle.material.color.set(T.atk<.8?'#ff2040':'#b476ff');
+  if(bossSceneT>0&&running){bossSceneT-=rawDt;if(bossSceneT<=0&&sceneMode<0)applyScene(3,true)} // cueva ya precargada, en su propio frame
   if(bossIntro>0&&running){
-    bossIntro=Math.max(0,bossIntro-dt);
+    bossIntro=Math.max(0,bossIntro-Math.min(rawDt,.25)); // tiempo real: si bajan los FPS la intro no se eterniza
     foe.position.y=2.4*(bossIntro/3.2)+Math.sin(t*3)*.12;foe.rotation.y+=dt*5.5;
     T.quake=Math.max(T.quake,.3);candleKick=1;
     if(Math.random()<dt*10)burst(foe.position.clone().add(V(rnd(-1.6,1.6),rnd(.2,3),rnd(-1.6,1.6))),'#b476ff',3,1.5,-1);
@@ -1208,10 +1211,11 @@ const SCENES=[
  {name:'🌲 Bosque oscuro',fog:'#0a1f18',den:.016,hemi:.5,hemiC:'#7fd8b0',moon:'#b8ffe0',moonI:1.05,rim:'#3fae7a',floor:'#5f7a5a',sky:['#02120c','#123528','#9fffd0'],castle:false,candles:false,flames:false},
  {name:'🗼 Torre alta',fog:'#141a38',den:.0075,hemi:.58,hemiC:'#a8b8ff',moon:'#e8eeff',moonI:1.7,rim:'#8a7dff',floor:'#aab4d8',sky:['#03061a','#26306a','#cfd8ff'],castle:false,candles:true,flames:true},
  {name:'🌋 Cueva volcánica',fog:'#2a0f08',den:.014,hemi:.46,hemiC:'#ffb08a',moon:'#ff9d5a',moonI:1.15,rim:'#ff5a1f',floor:'#8a5a48',sky:['#160402','#4a1408','#ff8a3a'],castle:false,candles:false,flames:true}];
+const castleObjs=[];scene.traverse(o=>{if(o.name.startsWith('castle'))castleObjs.push(o)}); // una sola vez, no en cada cambio
 function applyScene(i,announce){
   sceneIdx=i;const sc=SCENES[i];
-  sceneGroups.forEach((g,k)=>g.visible=k===i);
-  scene.traverse(o=>{if(o.name.startsWith('castle'))o.visible=sc.castle});
+  sceneGroups.forEach((g,k)=>{g.visible=k===i;g.position.y=0});
+  castleObjs.forEach(o=>o.visible=sc.castle);
   candles.forEach(c=>c.visible=sc.candles);
   flames.forEach(f=>f.visible=sc.flames);flameLights.forEach(l=>l.visible=sc.flames);
   circ.visible=i!==1;
@@ -1229,6 +1233,18 @@ function cycleScene(){setSceneMode(sceneMode>=3?-1:sceneMode+1)}
   const b=document.createElement('button');b.className='w'+(k===0?' on':'');b.textContent=n;
   b.onclick=()=>setSceneMode(k-1);$('scenes').append(b)});
 applyScene(0);
+// Precarga del BOSS y la cueva volcánica en el menú/cuenta inicial, un paso por frame:
+// así sus geometrías y shaders ya están en la GPU y al invocar al boss no se traba.
+let bossWarmStep=0;
+function prewarmBoss(){
+  if(bossWarmStep>2||phase===2)return;
+  if(bossWarmStep===0){bossGroup.visible=true;bossGroup.position.y=-80;bossGroup.traverse(o=>o.frustumCulled=false)}
+  else if(bossWarmStep===1){const g=sceneGroups[3];g.visible=true;g.position.y=-80;g.traverse(o=>o.frustumCulled=false);
+    try{renderer.compileAsync?.(scene,camera)?.catch(()=>{})}catch{}}
+  else{bossGroup.visible=false;bossGroup.position.y=0;const g=sceneGroups[3];g.position.y=0;g.traverse(o=>o.frustumCulled=true);
+    if(sceneIdx!==3)g.visible=false}
+  bossWarmStep++;
+}
 // ===== Animales de rescate: aparecen una vez por partida con vida baja =====
 let rescue=null,rescueUsed=false;
 const RESCUE=[['🐺 Lobo espectral','#9fd8ff'],['🦉 Búho guardián','#ffd98a'],['🐲 Dragón chico','#ff7a1f'],['🦄 Unicornio','#ff8ac2'],['🕷️ Araña gigante','#8a4dff'],['🦅 Águila','#e8dcc0'],['🔥🐂 Toro de fuego','#ff5a1f']];
@@ -1458,20 +1474,22 @@ function realismAnim(dt,t){
 
 reset();
 let last=performance.now(),lastHud=0;
-function autoQ(dt){
-  Q.fps=Q.fps*.95+(1/Math.max(dt,.001))*.05;Q.t+=dt;
+function autoQ(rawDt){
+  Q.fps=Q.fps*.95+(1/Math.max(rawDt,.001))*.05;Q.t+=rawDt;
+  if(rawDt>.09&&Q.level>0)Q.t=2.5; // frame muy tardado (p. ej. invocación): bajar calidad ya, sin esperar
   if(Q.t<2.5)return;Q.t=0;
   if(Q.fps<38&&Q.level>0){Q.level--;Q.p=Q.level?.25:.12;hq=Q.level>0;moonL.castShadow=hq;renderer.setPixelRatio(Math.min(devicePixelRatio,Q.level?1:.8));composer.setSize(innerWidth,innerHeight)}
   else if(Q.fps>57&&Q.level<1){Q.level=1;Q.p=.4;hq=true;moonL.castShadow=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));composer.setSize(innerWidth,innerHeight)}
 }
 renderer.setAnimationLoop(t=>{
-  const dt=Math.min((t-last)/1000,.05);last=t;
+  const rawDt=Math.max(0,(t-last)/1000),dt=Math.min(rawDt,.05);last=t;
+  if(!running||(T&&T.count>0))prewarmBoss();
   for(const c of candles)c.position.y=c.userData.y+Math.sin(t/900+c.userData.f)*.25;
   for(const c of candles){const fl=1.8+Math.sin(t/45+c.userData.f*7)*.5+Math.sin(t/17+c.userData.f)*.3;c.children[1].scale.set(1+candleKick*.8,fl*(1-candleKick*.45),1);c.position.x+=Math.sin(t/300+c.userData.f)*.002+candleKick*Math.sin(t/30+c.userData.f)*.01}candleKick=Math.max(0,candleKick-dt*2.5);
   detect(performance.now());
   if(running){msgT-=dt;update(dt)}
   camera.rotation.set(pitch+(T.recoil?Math.sin(T.recoil/.18*Math.PI)*.035:0),yaw,roll);
-  extra(dt,t/1000);epic(dt,t/1000);tick(dt,t/1000);polish(dt,t/1000);real(dt,t/1000);human?.(dt,t/1000);bossAnim(dt,t/1000);charAnim(dt,t/1000);specterAnim(dt,t/1000);rescueAnim(dt,t/1000);realismAnim(dt,t/1000);if(dodgeA>0){dodgeA=Math.max(0,dodgeA-dt*2.2);foe.rotation.y+=Math.sin((1-dodgeA)*Math.PI*2)*.35;foe.scale.y*=1-Math.sin((1-dodgeA)*Math.PI)*.22}if(T.hit>0){foe.position.x+=rnd(-1,1)*T.hit*.06;foe.rotation.z+=Math.sin(t/18)*T.hit*.25}cape.rotation.x+=Math.sin(t/240)*.18+(dodgeA?.7:0);autoQ(dt);if(t-lastHud>90){lastHud=t;hud()}hq?composer.render():renderer.render(scene,camera);
+  extra(dt,t/1000);epic(dt,t/1000);tick(dt,t/1000);polish(dt,t/1000);real(dt,t/1000);human?.(dt,t/1000);bossAnim(dt,t/1000,rawDt);charAnim(dt,t/1000);specterAnim(dt,t/1000);rescueAnim(dt,t/1000);realismAnim(dt,t/1000);if(dodgeA>0){dodgeA=Math.max(0,dodgeA-dt*2.2);foe.rotation.y+=Math.sin((1-dodgeA)*Math.PI*2)*.35;foe.scale.y*=1-Math.sin((1-dodgeA)*Math.PI)*.22}if(T.hit>0){foe.position.x+=rnd(-1,1)*T.hit*.06;foe.rotation.z+=Math.sin(t/18)*T.hit*.25}cape.rotation.x+=Math.sin(t/240)*.18+(dodgeA?.7:0);autoQ(rawDt);if(t-lastHud>90){lastHud=t;hud()}hq?composer.render():renderer.render(scene,camera);
 });
 </script>
 </body>
